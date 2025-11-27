@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evan Kristian Pratama | Portfolio</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23000000%22/><text x=%2250%22 y=%2255%22 font-family=%22monospace%22 font-weight=%22bold%22 font-size=%2250%22 fill=%22%2300ffff%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>&gt;_</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: #e0e0e0;
+            font-family: 'JetBrains Mono', 'Menlo', monospace;
+            overflow-x: hidden;
+            overflow-y: scroll;
+            line-height: 1.6;
+        }
+
+        /* ASCII Canvas Background */
+        #ascii-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.6; /* Subtle background */
+        }
+
+        /* Hacker Code Overlay */
+        #hacker-code {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #0f0;
+            opacity: 0;
+            overflow: hidden;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            transition: opacity 0.5s;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        /* Content Sections */
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 0 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Section - Clean & Impactful */
+        .hero {
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .code-keyword { color: #c678dd; } /* Purple */
+        .code-var { color: #61afef; } /* Blue */
+        .code-op { color: #abb2bf; } /* Grey */
+        .code-string { color: #98c379; } /* Green */
+
+        .hero h2 {
+            font-size: 1.5rem;
+            color: #00ffff;
+            font-weight: 400;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero h2::before {
+            content: '';
+            display: block;
+            width: 30px;
+            height: 1px;
+            background: #00ffff;
+        }
+
+        .hero .tagline {
+            font-size: 1rem;
+            color: #888;
+            max-width: 500px;
+            border-left: 1px solid #333;
+            padding-left: 20px;
+        }
+
+        /* Section Titles - Minimal */
+        h2.section-title {
+            font-size: 0.9rem;
+            color: #00ffff;
+            margin-bottom: 60px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        h2.section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, #00ffff 0%, transparent 100%);
+            opacity: 0.3;
+        }
+
+        /* Cards - Glassmorphism Cyber */
+        .about-content, .projects-grid, .skills-grid {
+            display: grid;
+            gap: 30px;
+        }
+
+        .about-content { grid-template-columns: 1fr 1fr; }
+        .projects-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .skills-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+        .card {
+            background: rgba(10, 10, 10, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: #00ffff;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .card h3 {
+            color: #fff;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .card p {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        /* Skills */
+        .skill-item {
+            margin-bottom: 15px;
+        }
+        .skill-name {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        .skill-bar-bg {
+            width: 100%;
+            height: 2px;
+            background: #222;
+        }
+        .skill-bar-fill {
+            height: 100%;
+            background: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Tech Tags */
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tech-tag {
+            font-size: 0.7rem;
+            color: #00ffff;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        /* Contact */
+        .contact-links {
+            display: flex;
+            gap: 20px;
+        }
+        .contact-link {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1rem;
+            border-bottom: 1px solid transparent;
+            transition: all 0.3s;
+        }
+        .contact-link:hover {
+            color: #00ffff;
+            border-bottom-color: #00ffff;
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            color: #00ffff;
+            font-size: 0.8rem;
+            writing-mode: vertical-rl;
+            animation: pulse 2s infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Hacker Nav */
+        #hacker-nav {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            background: rgba(0, 255, 255, 0.2);
+            border: 1px solid #00ffff;
+            transform: rotate(45deg); /* Diamond shape for hacker feel */
+            transition: all 0.3s;
+            position: relative;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .nav-dot:hover, .nav-dot.active {
+            background: #00ffff;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        .nav-dot::before {
+            content: attr(data-label);
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #00ffff;
+            font-size: 0.7rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+            pointer-events: none;
+            text-shadow: 0 0 5px #00ffff;
+            background: rgba(0,0,0,0.8);
+            padding: 2px 5px;
+        }
+
+        .nav-dot:hover::before {
+            opacity: 1;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+
+        section {
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+
+        /* Loading */
+        #loading {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        #loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-content {
+            width: 300px;
+            text-align: center;
+        }
+
+        .sys-text {
+            color: #00ffff;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+            animation: blink 1s infinite;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 2px;
+            background: #111;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #00ffff;
+            box-shadow: 0 0 10px #00ffff;
+            transition: width 0.1s;
+        }
+
+        .loading-status {
+            display: flex;
+            justify-content: space-between;
+            color: #555;
+            font-size: 0.7rem;
+        }
+        
+        #loading-percent {
+            color: #fff;
+        }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .about-content { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="loading-content">
+            <div class="sys-text">SYSTEM INITIALIZATION</div>
+            <div class="progress-container">
+                <div class="progress-bar"></div>
+            </div>
+            <div class="loading-status">
+                <span id="loading-percent">0%</span>
+                <span id="loading-msg">LOADING KERNEL...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hacker Nav -->
+    <nav id="hacker-nav">
+        <a href="#hero" class="nav-dot active" data-label="HOME"></a>
+        <a href="#about" class="nav-dot" data-label="ABOUT"></a>
+        <a href="#experience" class="nav-dot" data-label="EXP"></a>
+        <a href="#skills" class="nav-dot" data-label="SKILLS"></a>
+        <a href="#projects" class="nav-dot" data-label="WORKS"></a>
+        <a href="#contact" class="nav-dot" data-label="CONTACT"></a>
+    </nav>
+
+    <!-- ASCII Background -->
+    <div id="ascii-bg"></div>
+
+    <!-- Hacker Code Overlay -->
+    <div id="hacker-code"></div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Hero Section -->
+        <section id="hero" class="hero visible">
+            <h1>
+                <span class="code-keyword">const</span> 
+                <span class="code-var">name</span> 
+                <span class="code-op">=</span> 
+                <span class="code-string">"</span><span id="hacker-text" class="code-string" data-value="EVAN KRISTIAN">EVAN KRISTIAN</span><span class="code-string">";</span>
+            </h1>
+            <h2>[ FULL STACK ENGINEER ]</h2>
+            <div class="tagline">
+                Focused on building scalable web applications and digital solutions.
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about">
+            <h2 class="section-title">01 // ABOUT</h2>
+            <div class="about-content">
+                <div class="card">
+                    <h3>PROFILE</h3>
+                    <p>
+                        Currently interning as a Fullstack Developer at PT Lapi Divusi and contributing as a Business Developer at AIRI Indonesia.
+                    </p>
+                </div>
+                <div class="card">
+                    <h3>FOCUS</h3>
+                    <p>
+                        Skilled in web development (Laravel, MySQL, Bootstrap) and passionate about driving growth through market research, partnerships, and strategic planning.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Section -->
+        <section id="experience">
+            <h2 class="section-title">02 // EXPERIENCE</h2>
+            <div class="about-content" style="grid-template-columns: 1fr;">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <h3 style="margin: 0; color: #00ffff;">AIRI INDONESIA</h3>
+                        <span class="calc-duration" data-start="2025-05" style="color: #888;">May 2025 - Present</span>
+                    </div>
+                    <h4 style="color: #fff; margin-bottom: 15px;">Business Development</h4>
+                    <p>
+                        Identify new opportunities and build partnerships. Explore market opportunities and connect with business owners.
+                        Focus on business expansion through innovation and networking.
+                    </p>
+                </div>
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <h3 style="margin: 0; color: #00ffff;">UNXD MUSIC</h3>
+                        <span class="calc-duration" data-start="2025-01" style="color: #888;">Jan 2025 - Present</span>
+                    </div>
+                    <h4 style="color: #fff; margin-bottom: 15px;">Founder & Band Manager</h4>
+                    <p>
+                        Founded and managed the band UNXD, handling member recruitment, scheduling, and performance arrangements.
+                        Built collaborations with event organizers and led the band’s creative and professional growth.
+                    </p>
+                </div>
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <h3 style="margin: 0; color: #00ffff;">PT LAPI DIVUSI</h3>
+                        <span class="calc-duration" data-start="2024-08" style="color: #888;">Aug 2024 - Present</span>
+                    </div>
+                    <h4 style="color: #fff; margin-bottom: 15px;">Full Stack Developer & IT Governance Consultant</h4>
+                    <p>
+                        Developed the COBIT 2019 assessment tool into a web-based application using Laravel and MySQL.
+                        Combined technical implementation with audit-related processes to support IT governance.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills">
+            <h2 class="section-title">03 // SKILLS</h2>
+            <div class="skills-grid">
+                <div class="card">
+                    <h3>FRONTEND</h3>
+                    <div class="skill-item">
+                        <div class="skill-name"><span>Bootstrap / CSS</span><span>Intermediate</span></div>
+                        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 60%"></div></div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-name"><span>React</span><span>Beginner</span></div>
+                        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 30%"></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>BACKEND</h3>
+                    <div class="skill-item">
+                        <div class="skill-name"><span>Laravel</span><span>Intermediate</span></div>
+                        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 60%"></div></div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-name"><span>Express.js</span><span>Beginner</span></div>
+                        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 30%"></div></div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-name"><span>MySQL</span><span>Intermediate</span></div>
+                        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 60%"></div></div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-name"><span>MongoDB</span><span>Beginner</span></div>
+                        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 30%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects">
+            <h2 class="section-title">04 // WORKS</h2>
+            <div class="projects-grid">
+                <a href="https://cobit2019.divusi.co.id/" target="_blank" style="text-decoration: none;">
+                    <div class="card">
+                        <h3>COBIT 2019 TOOL</h3>
+                        <p>Web-based assessment tool for IT governance and audit processes.</p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">Laravel</span>
+                            <span class="tech-tag">MySQL</span>
+                            <span class="tech-tag">PHP</span>
+                        </div>
+                    </div>
+                </a>
+                <a href="https://pratamaglobalekspor.netlify.app/" target="_blank" style="text-decoration: none;">
+                    <div class="card">
+                        <h3>PRATAMA GLOBAL</h3>
+                        <p>Export business portfolio and company profile website.</p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">Web Dev</span>
+                            <span class="tech-tag">Netlify</span>
+                        </div>
+                    </div>
+                </a>
+                <a href="https://github.com/KyleErso" target="_blank" style="text-decoration: none;">
+                    <div class="card">
+                        <h3>CLASS PROJECTS</h3>
+                        <p>And some class projects you can check on my GitHub.</p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">GitHub</span>
+                            <span class="tech-tag">Source Code</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact">
+            <h2 class="section-title">05 // CONTACT</h2>
+            <div class="card" style="text-align: center;">
+                <p>Ready to collaborate on the next big thing?</p>
+                <div class="contact-links" style="justify-content: center; margin-top: 20px;">
+                    <a href="mailto:evankristian03@gmail.com" class="contact-link">EMAIL</a>
+                    <a href="https://www.instagram.com/evankristiannn/" target="_blank" class="contact-link">INSTAGRAM</a>
+                    <a href="https://www.linkedin.com/in/evan-pratama-196119271/" target="_blank" class="contact-link">LINKEDIN</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="scroll-indicator">SCROLL TO EXPLORE</div>
+
+    <script type="module" src="/main.js"></script>
+</body>
+
+</html>
